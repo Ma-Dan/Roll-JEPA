@@ -1,0 +1,78 @@
+common:
+  action_dim: 7
+  state_dim: 7
+  action_chunk_size: 16
+dataset:
+  task_suites:
+  - libero_goal
+  - libero_spatial
+  - libero_object
+  - libero_10
+  dataset_dirs:
+    libero_goal: /home/ubuntu/roll_jepa_work/libero_dataset_hdf5_224/libero_goal_hdf5_224
+    libero_spatial: /home/ubuntu/roll_jepa_work/libero_dataset_hdf5_224/libero_spatial_hdf5_224
+    libero_object: /home/ubuntu/roll_jepa_work/libero_dataset_hdf5_224/libero_object_hdf5_224
+    libero_10: /home/ubuntu/roll_jepa_work/libero_dataset_hdf5_224/libero_10_hdf5_224
+  norm_stats_path: /home/ubuntu/roll_jepa_work/libero_dataset_hdf5_224/libero_all_stats_proprio7.json
+  data_mode: clean
+  camera_names:
+  - robot0_eye_in_hand
+  image_size:
+  - 224
+  - 224
+model:
+  use_proprio: true
+  vision_encoder:
+    type: resnet18
+    pretrained: true
+    unfreeze_epoch: 30
+  adapter:
+    query_num: 1
+    depth: 3
+    num_heads: 8
+  embed_dim: 384
+  vision_dropout: 0.0
+  action_dropout: 0.08
+  future_feature_dropout: 0.0
+  action_mlp:
+    hidden_dims:
+    - 1024
+    - 1024
+    - 1024
+  future_feature_bptt:
+    steps: 4
+    action_chunk_size: 4
+  future_feature_mlp:
+    hidden_dims:
+    - 1024
+    - 1024
+    - 1024
+training:
+  batch_size: 192
+  epochs: 45
+  save_interval_epoch: 4
+  warmup_steps: 1000
+  vision_learning_rate: 0.0001
+  action_learning_rate: 0.0001
+  future_feature_learning_rate: 0.0001
+  lr_min: 4.0e-05
+  weight_decay: 0.01
+  betas:
+  - 0.9
+  - 0.99
+  grad_clip_norm: 1.0
+  action_loss: l1
+  future_feature_loss: mse
+  lambda_next_action: 1.0
+  lambda_future_feature: 1.0
+  use_action_mask: true
+inference:
+  render_resolution: 224
+  action_execution_horizon: 9
+  binarize_gripper: false
+system:
+  num_workers: 8
+  persistent_workers: true
+  prefetch_factor: 8
+  hdf5_cache_size: 8
+  pin_memory: true

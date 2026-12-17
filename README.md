@@ -227,6 +227,28 @@ The two action terms use masked L1 regression on normalized expert action chunks
 
 When changing the horizon, keep `common.action_chunk_size` equal to `model.future_feature_bptt.steps` multiplied by `model.future_feature_bptt.action_chunk_size`. The execution horizon is controlled separately by `inference.action_execution_horizon`.
 
+## Real-time live demo
+
+The saved configuration is included under `checkpoints/roll_jepa_40tasks/config_roll_jepa.yaml`. Place the trained checkpoint (for example `checkpoint_epoch_44.pt`) in the same directory; checkpoint weights are not stored in git, and the script automatically picks the newest `checkpoint_epoch_*.pt` under `checkpoints/`. `live_roll_jepa.py` runs the policy in closed loop inside the LIBERO simulator and displays the scene view (agentview), the wrist camera and a live status bar in an OpenCV window with wall-clock pacing.
+
+```bash
+python live_roll_jepa.py
+```
+
+On macOS the script selects `MUJOCO_GL=glfw` (EGL is unavailable), resolves a sibling or repository-local `LIBERO-master` checkout for `LIBERO_HOME`/`LIBERO_CONFIG_PATH` when those variables are not set, and uses the MPS device when available. If `dataset.norm_stats_path` in the saved config does not exist on the current machine, it falls back to `configs/libero_all_stats_proprio7.json`; the checkpoint's action and proprio normalization bounds are loaded from its state dict. The simulator needs the LIBERO checkout from the data preparation archives and the simulator stack (for example `robosuite==1.4.1`, `mujoco==3.3.7`, `gym==0.25.2`, `bddl`, `easydict`, `matplotlib`, `huggingface_hub`), plus `opencv-python` for the window.
+
+Window keys:
+
+| Key | Action |
+| --- | --- |
+| `Q` / `Esc` | Quit |
+| `R` | Restart the current episode |
+| `N` | Switch to the next task in the suite |
+| `Space` / `P` | Pause or resume |
+| `-` / `=` | Decrease or increase the target FPS |
+
+Useful options: `--suite` (`libero_goal`, `libero_spatial`, `libero_object`, `libero_10`), `--task`, `--init-state`, `--episodes`, `--max-steps`, `--fps` (default 20), `--render-size` (default 480; the policy still receives 224 × 224 input), `--device` (`auto`, `cpu`, `mps`), `--checkpoint`, `--config`, `--list-tasks` and `--headless` (no window, for quick checks).
+
 ## Code guide
 
 | File | Purpose |
@@ -237,3 +259,4 @@ When changing the horizon, keep `common.action_chunk_size` equal to `model.futur
 | [dataloader/libero_dataset.py](dataloader/libero_dataset.py) | Endpoint sampling, padding and masks |
 | [train_roll_jepa.py](train_roll_jepa.py) | Optimization, backbone schedule and checkpointing |
 | [eval_parallel_roll_jepa.py](eval_parallel_roll_jepa.py) | Parallel evaluation and per-task results |
+| [live_roll_jepa.py](live_roll_jepa.py) | Real-time LIBERO demo with live scene view and keyboard controls |
