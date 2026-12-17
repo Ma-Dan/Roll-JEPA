@@ -229,7 +229,14 @@ When changing the horizon, keep `common.action_chunk_size` equal to `model.futur
 
 ## Real-time live demo
 
-The saved configuration is included under `checkpoints/roll_jepa_40tasks/config_roll_jepa.yaml`. Place the trained checkpoint (for example `checkpoint_epoch_44.pt`) in the same directory; checkpoint weights are not stored in git, and the script automatically picks the newest `checkpoint_epoch_*.pt` under `checkpoints/`. `live_roll_jepa.py` runs the policy in closed loop inside the LIBERO simulator and displays the scene view (agentview), the wrist camera and a live status bar in an OpenCV window with wall-clock pacing.
+The saved configuration is included under `checkpoints/roll_jepa_40tasks/config_roll_jepa.yaml`. The trained epoch 44 checkpoint is hosted on ModelScope at [CandyMa/Roll-JEPA](https://modelscope.cn/models/CandyMa/Roll-JEPA); download it into the same directory:
+
+```bash
+modelscope download --model CandyMa/Roll-JEPA checkpoint_epoch_44.pt --local_dir checkpoints/roll_jepa_40tasks
+modelscope download --model CandyMa/Roll-JEPA config_roll_jepa.yaml --local_dir checkpoints/roll_jepa_40tasks
+```
+
+Checkpoint weights are not stored in git, and the script automatically picks the newest `checkpoint_epoch_*.pt` under `checkpoints/`. `live_roll_jepa.py` runs the policy in closed loop inside the LIBERO simulator and displays the scene view (agentview), the wrist camera and a live status bar in an OpenCV window with wall-clock pacing.
 
 ```bash
 python live_roll_jepa.py
